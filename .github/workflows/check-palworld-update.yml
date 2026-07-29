@@ -1,0 +1,43 @@
+name: Check PalWorld Update
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check PalWorld buildid and update if changed
+        run: |
+          CURRENT_BUILDID=$(cat .palworld-version)
+          LATEST_BUILDID=$(curl -sf 'https://api.steamcmd.net/v1/info/2394010' \
+            | jq -r '.data["2394010"].depots.branches.public.buildid')
+
+          if [ -z "$LATEST_BUILDID" ] || [ "$LATEST_BUILDID" = "null" ]; then
+            echo "Failed to fetch latest buildid, skipping."
+            exit 0
+          fi
+
+          echo "Current: $CURRENT_BUILDID"
+          echo "Latest:  $LATEST_BUILDID"
+
+          if [ "$CURRENT_BUILDID" = "$LATEST_BUILDID" ]; then
+            echo "No update needed."
+            exit 0
+          fi
+
+          echo "$LATEST_BUILDID" > .palworld-version
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .palworld-version
+          git commit -m "chore: update palworld server to buildid ${LATEST_BUILDID}"
+          git push origin main
