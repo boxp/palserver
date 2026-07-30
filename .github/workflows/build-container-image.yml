@@ -8,6 +8,7 @@ on:
         - 'Dockerfile'
         - .github/workflows/build-container-image.yml
         - '.palworld-version'
+  workflow_dispatch:
 
 jobs:
   build-and-push:
