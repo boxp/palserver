@@ -1,5 +1,7 @@
 # fork from https://zenn.dev/hikarin/articles/dc3f820c020190
-FROM steamcmd/steamcmd:debian-12 AS build
+# Pinned to the last known-working digest; newer steamcmd:debian-12 images fail
+# with "Missing configuration" (exit code 8) in BuildKit docker build contexts.
+FROM steamcmd/steamcmd:debian-12@sha256:fbdfb12e3acdd38f41864a5cb7cfd15352a00b8657abceddf5d6b61bb9d9c248 AS build
 
 RUN steamcmd +@sSteamCmdForcePlatformType linux +@sSteamCmdForcePlatformBitness 64 +login anonymous +app_update 2394010 validate +quit
 
