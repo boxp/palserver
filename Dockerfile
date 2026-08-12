@@ -3,7 +3,19 @@
 # with "Missing configuration" (exit code 8) in BuildKit docker build contexts.
 FROM steamcmd/steamcmd:debian-12@sha256:fbdfb12e3acdd38f41864a5cb7cfd15352a00b8657abceddf5d6b61bb9d9c248 AS build
 
-RUN steamcmd +@sSteamCmdForcePlatformType linux +@sSteamCmdForcePlatformBitness 64 +login anonymous +app_update 2394010 validate +quit
+RUN bash -c '\
+  for i in 1 2 3 4 5; do \
+    steamcmd \
+      +@sSteamCmdForcePlatformType linux \
+      +@sSteamCmdForcePlatformBitness 64 \
+      +login anonymous \
+      +app_update 2394010 validate \
+      +quit && exit 0; \
+    echo "steamcmd attempt $i/5 failed (exit $?), retrying in 60s..." >&2; \
+    sleep 60; \
+  done; \
+  echo "All steamcmd attempts failed." >&2; \
+  exit 1'
 
 FROM gcr.io/distroless/cc-debian12:nonroot AS base
 
